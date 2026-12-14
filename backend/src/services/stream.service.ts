@@ -28,7 +28,7 @@ export const StreamService = {
     const history = await WatchHistory.findOne({ userId, movieId: movie._id }).lean();
     return {
       token,
-      manifestUrl: `${env.PUBLIC_VIDEO_BASE_URL.replace(/\/$/, '')}/v/${token}/${movie._id}/master.m3u8`,
+      manifestUrl: `${(env.PUBLIC_VIDEO_BASE_URL ?? '').replace(/\/$/, '')}/v/${token}/${movie._id}/master.m3u8`,
       expiresAt,
       resumeSeconds: history && !history.completed ? history.progressSeconds : 0,
     };

@@ -244,4 +244,24 @@ describe('Нэвтрэлт', () => {
     const res = await api().post('/api/auth/login').set('Origin', 'https://evil.example').send({ phone: '99112233', password: 'x' });
     expect(res.status).toBe(403);
   });
+
+  it('вэбийн домэйн солигдсон ч ижил origin-ээс ирсэн хүсэлтийг CORS_ORIGINS-гүйгээр зөвшөөрнө', async () => {
+    const { phone, password } = await login();
+    const post = (headers: Record<string, string>) => api().post('/api/auth/login').set(headers).send({ phone, password });
+    // Vercel-ийн rewrite-ийн ард: Host нь API-ийнх, харин хөтчийн Sec-Fetch-Site хэвээр ирнэ.
+    expect((await post({ Origin: 'https://new-name.vercel.app', 'Sec-Fetch-Site': 'same-origin' })).status).toBe(200);
+    // HTTP хуудсанд хөтөч Sec-Fetch-Site илгээдэггүй: Origin, Host ижил эсэхээр шалгана.
+    expect((await post({ Origin: 'http://203.0.113.5', Host: '203.0.113.5' })).status).toBe(200);
+  });
+
+  it('өөр сайтаас ирсэн POST-г Sec-Fetch-Site, Host-оос үл хамааран хаана', async () => {
+    const post = (headers: Record<string, string>) => api().post('/api/auth/login').set(headers).send({ phone: '99112233', password: 'x' });
+    for (const site of ['cross-site', 'same-site', 'none']) {
+      expect((await post({ Origin: 'https://evil.example', 'Sec-Fetch-Site': site })).status).toBe(403);
+    }
+    expect((await post({ Origin: 'https://evil.example', Host: '203.0.113.5' })).status).toBe(403);
+    expect((await post({ Origin: 'null', Host: '203.0.113.5' })).status).toBe(403);
+    // Хөтөч өөр сайт гэж хэлсэн бол Host таарсан ч итгэхгүй.
+    expect((await post({ Origin: 'http://203.0.113.5', Host: '203.0.113.5', 'Sec-Fetch-Site': 'cross-site' })).status).toBe(403);
+  });
 });

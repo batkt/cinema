@@ -23,11 +23,19 @@ export function sanitizeBody(req: Request, _res: Response, next: NextFunction) {
   next();
 }
 
-// CSRF хамгаалалт: cookie нь SameSite=Lax, нэмээд төлөв өөрчлөх хүсэлтийн Origin-г allowlist-тэй тулгана.
+// CSRF хамгаалалт: cookie нь SameSite=Lax, нэмээд төлөв өөрчлөх хүсэлт сайтын өөрийнх нь хуудаснаас ирснийг шалгана.
+// Sec-Fetch-Site-ийг хөтөч өөрөө бичдэг, хуудасны JS өөрчилж чадахгүй. Vercel-ийн rewrite Host-ыг солидог ч үүнийг хэвээр дамжуулдаг
+// тул вэбийн домэйн солигдоход тохиргоо шаардахгүй. HTTP хуудсанд хөтөч үүнийг илгээдэггүй: тэнд Origin, Host-ыг тулгана.
+// CORS_ORIGINS нь зөвхөн API-г өөр хостоос шууд дууддаг вэбд хэрэгтэй.
+function isSameOrigin(req: Request, origin: string) {
+  const site = req.headers['sec-fetch-site'];
+  if (site) return site === 'same-origin';
+  return URL.canParse(origin) && new URL(origin).host === req.headers.host;
+}
 const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
 export function originCheck(req: Request, _res: Response, next: NextFunction) {
   const origin = req.headers.origin;
-  if (SAFE.has(req.method) || !origin || env.corsOrigins.includes(origin)) return next();
+  if (SAFE.has(req.method) || !origin || env.corsOrigins.includes(origin) || isSameOrigin(req, origin)) return next();
   throw forbidden('Энэ эх сурвалжаас хүсэлт илгээх боломжгүй.');
 }
 

@@ -1,7 +1,8 @@
 import path from 'path';
 import type { NextConfig } from 'next';
+import { resolveApiUrl } from './lib/api-url';
 
-const apiUrl = process.env.API_INTERNAL_URL ?? 'http://localhost:4100';
+const apiUrl = resolveApiUrl();
 
 const config: NextConfig = {
   turbopack: { root: path.join(__dirname, '..') },

@@ -1,6 +1,7 @@
 import { cache } from 'react';
+import { resolveApiUrl } from './api-url';
 
-const API_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:4100';
+const API_URL = resolveApiUrl();
 export const REVALIDATE_SECONDS = 60;
 const TIMEOUT_MS = 8_000;
 

@@ -52,16 +52,14 @@ Production-д бүх нууц түлхүүрээс гадна:
 NODE_ENV=production
 PORT=4100
 MONGODB_URI=mongodb://localhost:27017/mongolflix
-CORS_ORIGINS=https://cinemamn-1g1l.vercel.app,http://103.236.194.46
 COOKIE_SECURE=false
-PUBLIC_VIDEO_BASE_URL=https://cinemamn-1g1l.vercel.app
 API_INTERNAL_URL=http://127.0.0.1:4100
 TRUST_PROXY=1
 SERVE_HLS_FROM_API=false
 VIDEO_DEFAULT_ROOT=/srv/mongolflix
 VIDEO_ALLOWED_ROOTS=/srv/mongolflix
 QPAY_MERCHANT_SERVER=https://quickqr.qpay.mn/
-UNDSEN_SERVER=https://cinemamn-1g1l.vercel.app/api
+UNDSEN_SERVER=http://103.236.194.46/api
 ```
 
 
@@ -108,7 +106,7 @@ curl http://127.0.0.1:4100/api/health
 
 ## Vercel
 
-Вэб Vercel дээр (`https://cinemamn-1g1l.vercel.app`), API болон видео VPS дээр. `/api`, `/media`, `/v` хүсэлтүүд Vercel-ийн rewrite-ээр VPS рүү дамжина. Төслийн Root Directory: `frontend`, орчны хувьсагч: `API_INTERNAL_URL=http://103.236.194.46` (build хийх үед уншигддаг).
+Вэб Vercel дээр, API болон видео VPS дээр. `/api`, `/media`, `/v` хүсэлтүүд Vercel-ийн rewrite-ээр VPS рүү дамжина. Төслийн Root Directory: `frontend`, орчны хувьсагч: `API_INTERNAL_URL=http://103.236.194.46` (build хийх үед уншигддаг тул өөрчилсний дараа дахин deploy хийнэ; `http://` угтвартай нийтийн хаяг байх ёстой, дотоод IP бол build зогсоно). Вэбийн домэйн солигдоход VPS-ийн `.env`-г өөрчлөх шаардлагагүй.
 
 Хязгаарлалт:
 
